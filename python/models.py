@@ -39,21 +39,24 @@ from langchain_openrouter import ChatOpenRouter
 # ═══ Default Models ══════════════════════════════════════════════════════════
 # Default: OpenAI GPT-6 Luna via OpenRouter, routed only to the OpenAI provider.
 # Requires OPENROUTER_API_KEY in .env
+# streaming=True keeps long responses (like a big write_file call) from hitting
+# the timeout: the reply arrives in chunks, so the connection never sits idle.
 model = ChatOpenRouter(
     model="openai/gpt-6-luna",
     timeout=60_000,  # ChatOpenRouter 的超时单位是毫秒
     max_retries=2,
+    streaming=True,
     # OpenRouter 供应商路由：只走 OpenAI，不回退到其他供应商
     openrouter_provider={"only": ["openai"], "allow_fallbacks": False},
 )
 
 # A more capable model for steps that need stronger reasoning
 strong_model = init_chat_model(
-    "anthropic:claude-sonnet-5-5", timeout=120, max_retries=2
+    "anthropic:claude-sonnet-5-5", timeout=120, max_retries=2, streaming=True
 )
 
 # ═══ Alternative Models (comment out default above, uncomment one below) ═════
-# model = init_chat_model("anthropic:claude-haiku-4-5", timeout=60, max_retries=2)
+# model = init_chat_model("anthropic:claude-haiku-4-5", timeout=60, max_retries=2, streaming=True)
 # model = init_chat_model("anthropic:claude-sonnet-5-5")
 # model = init_chat_model("openai:gpt-6-luna", use_responses_api=True)
 # strong_model = init_chat_model("openai:gpt-6.1-sol", use_responses_api=True)
@@ -112,4 +115,4 @@ strong_model = init_chat_model(
 # Install first:  uv sync --extra google
 # Requires GOOGLE_API_KEY in .env
 #
-# model = init_chat_model("google_genai:gemini-2.5-flash")
+# model = init_chat_model("google_genai:gemini-3.8-flash")
