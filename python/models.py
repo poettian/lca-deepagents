@@ -2,7 +2,7 @@
 
 Configures the LLM model used throughout the course.
 
-Default: OpenAI GPT-6 Luna via OpenRouter (provider pinned to OpenAI).
+Default: Anthropic Claude Haiku 5.5 via OpenRouter (provider pinned to google-vertex/global).
 
 ═══════════════════════════════════════════════════════════════════════════
   ⚠  IMPORTANT: install the matching extra BEFORE swapping providers
@@ -33,26 +33,34 @@ from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=Path(__file__).resolve().parent / ".env", override=True)
 
-from langchain.chat_models import init_chat_model
+from langchain.chat_models import (
+    init_chat_model,  # noqa: F401  # used in commented-out model examples below
+)
 from langchain_openrouter import ChatOpenRouter
 
 # ═══ Default Models ══════════════════════════════════════════════════════════
-# Default: OpenAI GPT-6 Luna via OpenRouter, routed only to the OpenAI provider.
+# Default: Anthropic Claude Haiku 5.5 via OpenRouter, routed only to google-vertex/global.
 # Requires OPENROUTER_API_KEY in .env
 # streaming=True keeps long responses (like a big write_file call) from hitting
 # the timeout: the reply arrives in chunks, so the connection never sits idle.
 model = ChatOpenRouter(
-    model="openai/gpt-6-luna",
+    model="anthropic/claude-haiku-5.5",
     timeout=60_000,  # ChatOpenRouter 的超时单位是毫秒
     max_retries=2,
     streaming=True,
-    # OpenRouter 供应商路由：只走 OpenAI，不回退到其他供应商
-    openrouter_provider={"only": ["openai"], "allow_fallbacks": False},
+    reasoning={"enabled": True},
+    # OpenRouter 供应商路由：只走 google-vertex/global，不回退到其他供应商
+    openrouter_provider={"only": ["google-vertex/global"], "allow_fallbacks": False},
 )
 
 # A more capable model for steps that need stronger reasoning
-strong_model = init_chat_model(
-    "anthropic:claude-sonnet-5-5", timeout=120, max_retries=2, streaming=True
+strong_model = ChatOpenRouter(
+    model="anthropic/claude-haiku-5.5",
+    timeout=120_000,  # ChatOpenRouter 的超时单位是毫秒
+    max_retries=2,
+    streaming=True,
+    reasoning={"enabled": True},
+    openrouter_provider={"only": ["google-vertex/global"], "allow_fallbacks": False},
 )
 
 # ═══ Alternative Models (comment out default above, uncomment one below) ═════
